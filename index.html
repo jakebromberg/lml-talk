@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Let's Talk About Metadata — WXYC 89.3 FM</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css">
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+  :root {
+    --r-background-color: #0a0a0a;
+    --r-main-font: 'SF Mono', 'Menlo', 'Consolas', monospace;
+    --r-main-font-size: 28px;
+    --r-main-color: #e0e0e0;
+    --r-heading-font: 'SF Mono', 'Menlo', 'Consolas', monospace;
+    --r-heading-color: #6a9fb5;
+    --r-heading-letter-spacing: 1px;
+    --r-heading-text-transform: none;
+    --r-heading-font-weight: 600;
+    --r-link-color: #6a9fb5;
+    --r-link-color-hover: #8bbdd4;
+    --r-selection-background-color: rgba(106,159,181,0.3);
+  }
+  .reveal { font-family: 'SF Mono', 'Menlo', 'Consolas', monospace; }
+  .reveal h1, .reveal h2, .reveal h3 { text-shadow: none; }
+  .reveal h1 { font-size: 2.2em; }
+  .reveal h2 { font-size: 1.4em; }
+  .reveal h3 { font-size: 1.0em; color: #888; font-weight: 400; }
+  .reveal p { line-height: 1.6; }
+  .reveal .accent { color: #6a9fb5; }
+  .reveal .muted { color: #666; }
+  .reveal .warn { color: #f48fb1; }
+  .reveal .ok { color: #66bb6a; }
+  .reveal .small { font-size: 0.65em; color: #888; }
+  .reveal .caption { font-size: 0.6em; color: #888; margin-top: 20px; }
+
+  /* D3 graphics */
+  .reveal svg text { font-family: 'SF Mono', 'Menlo', 'Consolas', monospace; }
+  .reveal .d3-container { display: flex; justify-content: center; align-items: center; width: 100%; }
+  /* Cap SVG height so wide-aspect viewBoxes don't overflow the 1080px slide
+     after headings (~80px) and captions (~80px). */
+  .reveal .d3-container svg { width: 100%; height: auto; max-width: 100%; max-height: 800px; }
+  /* Slide 7 has a denser 1280-wide viewBox with side branches — give it a touch more headroom. */
+  #downstream .d3-container svg { max-height: 820px; }
+
+  /* SVG groups hidden until revealed by fragment events */
+  .svg-step { opacity: 0; transition: opacity 0.6s ease; }
+  .svg-step.shown { opacity: 1; }
+
+  /* Closing slide */
+  .closing-line { font-size: 1.3em; line-height: 2; }
+  .closing-final { color: #6a9fb5; }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 1: TITLE -->
+  <!-- ============================================================ -->
+  <section>
+    <h1>Let's Talk About Metadata</h1>
+    <h3>WXYC Library Metadata Lookup</h3>
+    <br>
+    <p class="fragment">WXYC has a <span class="accent">~70,000-release</span> library — hand-typed across five decades, with its own spellings, abbreviations, and filing conventions.</p>
+    <p class="fragment">The rest of the music world doesn't speak that language.</p>
+    <p class="fragment small" style="margin-top:36px;">
+      <span class="muted">e.g. WXYC's</span>
+      <span class="accent">"J Dilla / Jay Dee"</span>
+      <span class="muted">is Discogs's, MusicBrainz's, and Wikidata's</span>
+      <span class="accent">"J Dilla"</span>.
+    </p>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 2: A SONG HITS THE AIR -->
+  <!-- ============================================================ -->
+  <section id="lifecycle">
+    <h2>A song hits the air</h2>
+    <div class="d3-container">
+      <svg id="lifecycle-svg" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet" width="100%" height="100%"></svg>
+    </div>
+    <p class="caption fragment" data-fragment-index="2">Six lookups, every flowsheet entry, in seconds.</p>
+    <span class="fragment" data-fragment-index="0" data-svg-step="lifecycle-arrows" style="display:none;"></span>
+    <span class="fragment" data-fragment-index="1" data-svg-step="lifecycle-fill" style="display:none;"></span>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 3: SIX SURFACES, ONE SOURCE (scope) -->
+  <!-- ============================================================ -->
+  <section id="downstream">
+    <h2>Six surfaces, one source</h2>
+    <div class="d3-container">
+      <svg id="downstream-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" width="100%" height="100%"></svg>
+    </div>
+    <p class="caption">The album art on the iOS now-playing screen and the artist node in the Freeform Map come from the same lookup.</p>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 4: THE LIBRARY HAS QUIRKS -->
+  <!-- ============================================================ -->
+  <section id="quirks">
+    <h2>The library has quirks</h2>
+    <div class="d3-container">
+      <svg id="quirks-svg" viewBox="0 0 960 560" preserveAspectRatio="xMidYMid meet" width="100%" height="100%"></svg>
+    </div>
+    <p class="caption">Five decades of cards, typed by humans.</p>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 5: TRY, THEN FALL BACK -->
+  <!-- ============================================================ -->
+  <section id="cascade">
+    <h2>Try, then fall back</h2>
+    <p class="small">Four search strategies, each willing to look stupid before giving up.</p>
+    <br>
+    <div class="d3-container">
+      <svg id="cascade-svg" viewBox="0 0 960 480" preserveAspectRatio="xMidYMid meet" width="100%" height="100%"></svg>
+    </div>
+    <span class="fragment" data-fragment-index="0" data-svg-step="cascade-fts" style="display:none;"></span>
+    <span class="fragment" data-fragment-index="1" data-svg-step="cascade-like" style="display:none;"></span>
+    <span class="fragment" data-fragment-index="2" data-svg-step="cascade-fuzzy" style="display:none;"></span>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 6: IDENTITY HUB -->
+  <!-- ============================================================ -->
+  <section id="identity">
+    <h2>Many names for the same artist</h2>
+    <div class="d3-container">
+      <svg id="identity-svg" viewBox="0 0 960 560" preserveAspectRatio="xMidYMid meet" width="100%" height="100%"></svg>
+    </div>
+    <p class="caption">Six external IDs per artist, all reconciled offline.</p>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 7: WHAT LML HELPED US FIND -->
+  <!-- ============================================================ -->
+  <section id="exclusives">
+    <h2>What LML helped us find</h2>
+    <div class="d3-container">
+      <svg id="exclusives-svg" viewBox="0 0 1200 540" preserveAspectRatio="xMidYMid meet" width="100%" height="100%"></svg>
+    </div>
+    <p class="caption">44 methods, 17 phases, ~$95 — now shipping as the "WXYC EXCLUSIVE" badge on dj-site and tubafrenzy.</p>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 8: CLOSING -->
+  <!-- ============================================================ -->
+  <section>
+    <br><br>
+    <p class="closing-line fragment">Every Slack reply, every Apple Music deep-link, every artist node in the Freeform Map —<br><span class="accent">translated through LML.</span></p>
+    <p class="closing-line fragment">The library was built by hand.</p>
+    <p class="closing-line fragment closing-final">LML lets the rest of the world read it.</p>
+  </section>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script>
+// ================================================================
+// Configuration
+// ================================================================
+const CONFIG = {
+  colors: {
+    bg: '#0a0a0a',
+    text: '#e0e0e0',
+    muted: '#888',
+    dim: '#555',
+    edge: '#444',
+    accent: '#6a9fb5',
+    accentBright: '#8bbdd4',
+    warn: '#f48fb1',
+    ok: '#66bb6a',
+    rock: '#ef5350',
+    electronic: '#4fc3f7',
+    jazz: '#ffd54f',
+    purple: '#ce93d8',
+    orange: '#ffb74d',
+    exclusive: '#7B2D8E',  // matches the deep-purple "WXYC EXCLUSIVE" badge in dj-site/tubafrenzy
+  }
+};
+
+const rendered = {};
+
+// ================================================================
+// Slide 2: Lifecycle ("six things must happen")
+// ================================================================
+function renderLifecycle(svg) {
+  const sel = d3.select(svg);
+  const w = 960, h = 540;
+
+  // Card on the left
+  const cardX = 60, cardY = 170, cardW = 280, cardH = 200;
+  sel.append('rect')
+    .attr('x', cardX).attr('y', cardY).attr('width', cardW).attr('height', cardH)
+    .attr('rx', 6).attr('fill', '#1a1a1a').attr('stroke', CONFIG.colors.dim).attr('stroke-width', 1.5);
+
+  sel.append('text').attr('x', cardX + 18).attr('y', cardY + 32)
+    .attr('fill', CONFIG.colors.accent).attr('font-size', '14px').attr('font-weight', 600)
+    .text('▶  Now playing');
+  sel.append('line').attr('x1', cardX + 18).attr('x2', cardX + cardW - 18).attr('y1', cardY + 46).attr('y2', cardY + 46)
+    .attr('stroke', CONFIG.colors.dim).attr('stroke-width', 1);
+
+  sel.append('text').attr('x', cardX + 18).attr('y', cardY + 80)
+    .attr('fill', CONFIG.colors.muted).attr('font-size', '12px').text('artist');
+  sel.append('text').attr('x', cardX + 18).attr('y', cardY + 102)
+    .attr('fill', CONFIG.colors.text).attr('font-size', '20px').attr('font-weight', 600).text('FKA Twigs');
+
+  sel.append('text').attr('x', cardX + 18).attr('y', cardY + 134)
+    .attr('fill', CONFIG.colors.muted).attr('font-size', '12px').text('album');
+  sel.append('text').attr('x', cardX + 18).attr('y', cardY + 156)
+    .attr('fill', CONFIG.colors.text).attr('font-size', '18px').text('MAGDALENE');
+
+  sel.append('text').attr('x', cardX + 18).attr('y', cardY + 184)
+    .attr('fill', CONFIG.colors.muted).attr('font-size', '12px').text('10:42 PM');
+
+  // LML hub in middle
+  const hubX = 480, hubY = 270;
+  const hubG = sel.append('g').attr('class', 'svg-step').attr('data-step', 'lifecycle-arrows');
+  hubG.append('circle').attr('cx', hubX).attr('cy', hubY).attr('r', 38).attr('fill', '#1a1a1a').attr('stroke', CONFIG.colors.accent).attr('stroke-width', 2);
+  hubG.append('text').attr('x', hubX).attr('y', hubY + 6).attr('text-anchor', 'middle').attr('fill', CONFIG.colors.accent).attr('font-size', '17px').attr('font-weight', 600).text('LML');
+
+  // Arrow from card to LML
+  hubG.append('line').attr('x1', cardX + cardW + 6).attr('y1', cardY + cardH/2).attr('x2', hubX - 42).attr('y2', hubY)
+    .attr('stroke', CONFIG.colors.accent).attr('stroke-width', 2).attr('stroke-opacity', 0.8).attr('marker-end', 'url(#arrow-blue)');
+
+  // Define arrow markers
+  const defs = sel.append('defs');
+  defs.append('marker').attr('id', 'arrow-blue').attr('viewBox', '0 0 10 10').attr('refX', 9).attr('refY', 5)
+    .attr('markerWidth', 6).attr('markerHeight', 6).attr('orient', 'auto-start-reverse')
+    .append('path').attr('d', 'M 0 0 L 10 5 L 0 10 z').attr('fill', CONFIG.colors.accent);
+
+  // Six result boxes on the right
+  const slots = [
+    { label: 'artwork',          value: '🖼  album art',                color: CONFIG.colors.purple },
+    { label: 'discogs_id',       value: '4193716',                       color: CONFIG.colors.orange },
+    { label: 'musicbrainz_gid',  value: 'c3aeb863-…',                    color: CONFIG.colors.orange },
+    { label: 'wikidata_qid',     value: 'Q15999783',                     color: CONFIG.colors.orange },
+    { label: 'spotify_url',      value: 'spotify.com/artist/6nB0i…',     color: CONFIG.colors.ok },
+    { label: 'on_streaming',     value: 'true',                          color: CONFIG.colors.ok },
+  ];
+
+  const slotX = 580, slotY0 = 90, slotW = 320, slotH = 54, slotGap = 14;
+
+  slots.forEach((s, i) => {
+    const y = slotY0 + i * (slotH + slotGap);
+
+    // Box
+    sel.append('rect')
+      .attr('x', slotX).attr('y', y).attr('width', slotW).attr('height', slotH)
+      .attr('rx', 4).attr('fill', '#141414').attr('stroke', CONFIG.colors.dim).attr('stroke-width', 1);
+
+    // Label
+    sel.append('text')
+      .attr('x', slotX + 14).attr('y', y + 22)
+      .attr('fill', CONFIG.colors.muted).attr('font-size', '12px')
+      .text(s.label);
+
+    // Initial "?" placeholder
+    const ph = sel.append('text')
+      .attr('x', slotX + 14).attr('y', y + 42)
+      .attr('fill', CONFIG.colors.dim).attr('font-size', '17px').attr('font-weight', 600)
+      .attr('class', 'placeholder-' + i)
+      .text('?');
+
+    // Filled value (revealed by fragment)
+    const filled = sel.append('text')
+      .attr('x', slotX + 14).attr('y', y + 42)
+      .attr('fill', s.color).attr('font-size', '15px')
+      .attr('opacity', 0)
+      .attr('class', 'svg-step filled-' + i)
+      .attr('data-step', 'lifecycle-fill')
+      .text(s.value);
+
+    // Arrow from LML to slot (in arrows group)
+    hubG.append('line')
+      .attr('x1', hubX + 38).attr('y1', hubY)
+      .attr('x2', slotX - 4).attr('y2', y + slotH / 2)
+      .attr('stroke', CONFIG.colors.accent).attr('stroke-width', 1).attr('stroke-opacity', 0.4)
+      .attr('marker-end', 'url(#arrow-blue)');
+  });
+}
+
+// ================================================================
+// Slide 3: Library Quirks (2x2 mosaic)
+// ================================================================
+function renderQuirks(svg) {
+  const sel = d3.select(svg);
+  const w = 960, h = 560;
+
+  const tiles = [
+    {
+      x: 30, y: 20,
+      title: 'Nilufer Yanya',
+      subtitle: 'Painless',
+      annotation: 'spelled without the ü',
+      stat: 'one of many stripped-diacritic entries',
+      tone: CONFIG.colors.purple,
+    },
+    {
+      x: 490, y: 20,
+      title: 'Various Artists',
+      subtitle: 'compilation filing convention',
+      annotation: 'real performer per track is hidden',
+      stat: '~15,300 V/A flowsheet entries',
+      tone: CONFIG.colors.orange,
+    },
+    {
+      x: 30, y: 290,
+      title: 'Hermanos GutiÃ©rrez',
+      subtitle: 'El Bueno y el Malo',
+      annotation: 'mojibake from a missing utf8 flag',
+      stat: '~10,000 corrupted rows',
+      tone: CONFIG.colors.warn,
+    },
+    {
+      x: 490, y: 290,
+      title: "label: 'NULL'",
+      subtitle: 'literal four-character string',
+      annotation: 'fuzzy guesses fill the gap → IDs drift',
+      stat: 'same library, two LMLs, different IDs',
+      tone: CONFIG.colors.rock,
+    },
+  ];
+
+  const tileW = 440, tileH = 240;
+
+  tiles.forEach(t => {
+    // Tile box
+    sel.append('rect')
+      .attr('x', t.x).attr('y', t.y).attr('width', tileW).attr('height', tileH)
+      .attr('rx', 6).attr('fill', '#141414').attr('stroke', CONFIG.colors.dim).attr('stroke-width', 1);
+
+    // Color band on the left edge
+    sel.append('rect')
+      .attr('x', t.x).attr('y', t.y).attr('width', 4).attr('height', tileH)
+      .attr('fill', t.tone);
+
+    // Title (the literal library entry)
+    sel.append('text')
+      .attr('x', t.x + 28).attr('y', t.y + 60)
+      .attr('fill', CONFIG.colors.text).attr('font-size', '28px').attr('font-weight', 600)
+      .text(t.title);
+
+    // Subtitle (album / dash text)
+    sel.append('text')
+      .attr('x', t.x + 28).attr('y', t.y + 96)
+      .attr('fill', CONFIG.colors.muted).attr('font-size', '18px')
+      .text('— ' + t.subtitle);
+
+    // Arrow + annotation
+    sel.append('text')
+      .attr('x', t.x + 28).attr('y', t.y + 152)
+      .attr('fill', t.tone).attr('font-size', '16px')
+      .text('→ ' + t.annotation);
+
+    // Stat
+    sel.append('text')
+      .attr('x', t.x + 28).attr('y', t.y + 200)
+      .attr('fill', CONFIG.colors.muted).attr('font-size', '13px')
+      .text(t.stat);
+  });
+}
+
+// ================================================================
+// Slide 5: Search Cascade
+// ================================================================
+function renderCascade(svg) {
+  const sel = d3.select(svg);
+  const w = 960, h = 480;
+
+  // Input on the left
+  const inX = 100, inY = 130;
+  sel.append('text').attr('x', inX).attr('y', inY - 20).attr('text-anchor', 'middle')
+    .attr('fill', CONFIG.colors.muted).attr('font-size', '13px').text('request');
+  sel.append('rect').attr('x', inX - 90).attr('y', inY).attr('width', 180).attr('height', 70)
+    .attr('rx', 6).attr('fill', '#141414').attr('stroke', CONFIG.colors.purple).attr('stroke-width', 1.5);
+  sel.append('text').attr('x', inX).attr('y', inY + 32).attr('text-anchor', 'middle')
+    .attr('fill', CONFIG.colors.text).attr('font-size', '17px').attr('font-weight', 600).text('lucinda willias');
+  sel.append('text').attr('x', inX).attr('y', inY + 56).attr('text-anchor', 'middle')
+    .attr('fill', CONFIG.colors.muted).attr('font-size', '13px').text("Car Wheels…");
+
+  // Three lanes — each lane is a strategy, with a tracer that misses or hits
+  const laneStartX = 280, laneEndX = 800, laneH = 90;
+  const lanes = [
+    {
+      y: 60,
+      step: 'cascade-fts',
+      label: 'SQLite FTS5',
+      sublabel: 'fast, exact-token match',
+      result: 'MISS',
+      resultColor: CONFIG.colors.warn,
+      rationale: 'no row contains "willias"',
+    },
+    {
+      y: 180,
+      step: 'cascade-like',
+      label: 'SQL LIKE',
+      sublabel: 'tokenized substring search',
+      result: 'MISS',
+      resultColor: CONFIG.colors.warn,
+      rationale: '"willias" is not a substring of "Williams"',
+    },
+    {
+      y: 300,
+      step: 'cascade-fuzzy',
+      label: 'rapidfuzz token_set_ratio',
+      sublabel: 'top-500 prefix candidates, threshold ≥ 0.85',
+      result: 'MATCH',
+      resultColor: CONFIG.colors.ok,
+      rationale: '"Lucinda Williams"   ratio 0.91',
+    },
+  ];
+
+  lanes.forEach((L, i) => {
+    const g = sel.append('g').attr('class', 'svg-step').attr('data-step', L.step);
+
+    // Lane background
+    g.append('rect')
+      .attr('x', laneStartX - 10).attr('y', L.y)
+      .attr('width', laneEndX - laneStartX + 20).attr('height', laneH)
+      .attr('rx', 6)
+      .attr('fill', '#141414').attr('stroke', CONFIG.colors.dim).attr('stroke-width', 1);
+
+    // Strategy label (top-left of lane)
+    g.append('text').attr('x', laneStartX + 8).attr('y', L.y + 26)
+      .attr('fill', CONFIG.colors.accent).attr('font-size', '17px').attr('font-weight', 600).text(L.label);
+    g.append('text').attr('x', laneStartX + 8).attr('y', L.y + 46)
+      .attr('fill', CONFIG.colors.muted).attr('font-size', '12px').text(L.sublabel);
+    g.append('text').attr('x', laneStartX + 8).attr('y', L.y + 76)
+      .attr('fill', CONFIG.colors.muted).attr('font-size', '13px').text(L.rationale);
+
+    // Result on the right
+    g.append('text').attr('x', laneEndX).attr('y', L.y + 50)
+      .attr('text-anchor', 'end').attr('fill', L.resultColor).attr('font-size', '24px').attr('font-weight', 700)
+      .text(L.result);
+
+    // Connector line from input to this lane
+    g.append('path')
+      .attr('d', `M ${inX + 90} ${inY + 35} C ${laneStartX - 60} ${inY + 35}, ${laneStartX - 60} ${L.y + laneH/2}, ${laneStartX - 10} ${L.y + laneH/2}`)
+      .attr('stroke', i === 2 ? CONFIG.colors.ok : CONFIG.colors.dim)
+      .attr('stroke-width', i === 2 ? 2 : 1)
+      .attr('stroke-opacity', i === 2 ? 0.9 : 0.5)
+      .attr('fill', 'none')
+      .attr('stroke-dasharray', i === 2 ? null : '4,4');
+  });
+
+  // Below the lanes — note about the next strategy
+  const noteY = 430;
+  sel.append('text').attr('x', w / 2).attr('y', noteY).attr('text-anchor', 'middle')
+    .attr('fill', CONFIG.colors.muted).attr('font-size', '13px')
+    .text("if every strategy misses → cross-reference Discogs tracklists for compilation matches");
+}
+
+// ================================================================
+// Slide 6: Identity Hub (Hailu Mergia → many canonical IDs)
+// ================================================================
+function renderIdentity(svg) {
+  const sel = d3.select(svg);
+  const w = 960, h = 560;
+  const cx = w / 2, cy = h / 2 - 10;
+
+  // Spoke targets — six music services
+  const services = [
+    { name: 'Discogs',      id: '1487642',             color: CONFIG.colors.orange,      angle: -90 },
+    { name: 'MusicBrainz',  id: 'e2bf8b1d-…',          color: CONFIG.colors.jazz,        angle: -30 },
+    { name: 'Wikidata',     id: 'Q5640220',            color: CONFIG.colors.purple,      angle:  30 },
+    { name: 'Spotify',      id: '6hhq8…',              color: CONFIG.colors.ok,          angle:  90 },
+    { name: 'Apple Music',  id: '562845…',             color: CONFIG.colors.rock,        angle: 150 },
+    { name: 'Bandcamp',     id: 'awesometapes',        color: CONFIG.colors.electronic,  angle: 210 },
+  ];
+
+  const spokeR = 230;
+
+  // Edges first (so nodes draw on top)
+  services.forEach(s => {
+    const rad = s.angle * Math.PI / 180;
+    const sx = cx + spokeR * Math.cos(rad);
+    const sy = cy + spokeR * Math.sin(rad);
+
+    sel.append('line')
+      .attr('x1', cx).attr('y1', cy)
+      .attr('x2', sx).attr('y2', sy)
+      .attr('stroke', s.color).attr('stroke-width', 1.5).attr('stroke-opacity', 0.5);
+  });
+
+  // Center node — the WXYC library entry
+  sel.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 60)
+    .attr('fill', '#1a1a1a').attr('stroke', CONFIG.colors.accent).attr('stroke-width', 2);
+  sel.append('text').attr('x', cx).attr('y', cy - 12).attr('text-anchor', 'middle')
+    .attr('fill', CONFIG.colors.muted).attr('font-size', '12px').text('library entry');
+  sel.append('text').attr('x', cx).attr('y', cy + 12).attr('text-anchor', 'middle')
+    .attr('fill', CONFIG.colors.text).attr('font-size', '20px').attr('font-weight', 600).text('Hailu Mergia');
+
+  // Spoke nodes
+  services.forEach(s => {
+    const rad = s.angle * Math.PI / 180;
+    const sx = cx + spokeR * Math.cos(rad);
+    const sy = cy + spokeR * Math.sin(rad);
+
+    // Node
+    sel.append('circle').attr('cx', sx).attr('cy', sy).attr('r', 12)
+      .attr('fill', s.color).attr('opacity', 0.85);
+
+    // Service name + ID — placed away from center
+    const labelDist = 38;
+    const lx = cx + (spokeR + labelDist) * Math.cos(rad);
+    const ly = cy + (spokeR + labelDist) * Math.sin(rad);
+    const anchor = Math.cos(rad) > 0.3 ? 'start' : Math.cos(rad) < -0.3 ? 'end' : 'middle';
+
+    sel.append('text').attr('x', lx).attr('y', ly - 8).attr('text-anchor', anchor)
+      .attr('fill', s.color).attr('font-size', '15px').attr('font-weight', 600).text(s.name);
+    sel.append('text').attr('x', lx).attr('y', ly + 12).attr('text-anchor', anchor)
+      .attr('fill', CONFIG.colors.muted).attr('font-size', '13px').text(s.id);
+  });
+}
+
+// ================================================================
+// Slide 7: What LML helped us find — exclusivity stacked bar + 3,490 callout
+// ================================================================
+function renderExclusives(svg) {
+  const sel = d3.select(svg);
+  const w = 1200, h = 540;
+
+  // Catalog totals
+  const total = 65147;
+  const onStreaming = 58787;
+  const exclusive = 3490;
+  const unknown = 2417;
+  // 65147 = 58787 + 3490 + 2417 + 453 (the 453-row gap noted in the report — drop for visual)
+
+  // Stacked bar geometry
+  const barX = 100, barY = 90, barW = 1000, barH = 64;
+  const sumDisplayed = onStreaming + exclusive + unknown;
+  const w1 = barW * onStreaming / sumDisplayed;
+  const w2 = barW * exclusive / sumDisplayed;
+  const w3 = barW * unknown / sumDisplayed;
+
+  // Bar header label
+  sel.append('text').attr('x', barX).attr('y', barY - 18).attr('fill', CONFIG.colors.muted)
+    .attr('font-size', '13px').text('the WXYC catalog — 65,147 releases');
+
+  // Total bracket
+  sel.append('text').attr('x', barX + barW).attr('y', barY - 18).attr('text-anchor', 'end')
+    .attr('fill', CONFIG.colors.muted).attr('font-size', '13px').text('Apr 2026 snapshot');
+
+  // Segment 1: on streaming
+  sel.append('rect').attr('x', barX).attr('y', barY).attr('width', w1).attr('height', barH)
+    .attr('fill', CONFIG.colors.electronic).attr('opacity', 0.85);
+  sel.append('text').attr('x', barX + w1 / 2).attr('y', barY + barH / 2 + 6).attr('text-anchor', 'middle')
+    .attr('fill', '#0a0a0a').attr('font-size', '17px').attr('font-weight', 600)
+    .text('58,787 on streaming  ·  90.2%');
+
+  // Segment 2: exclusive
+  sel.append('rect').attr('x', barX + w1).attr('y', barY).attr('width', w2).attr('height', barH)
+    .attr('fill', CONFIG.colors.exclusive);
+
+  // Segment 3: unknown
+  sel.append('rect').attr('x', barX + w1 + w2).attr('y', barY).attr('width', w3).attr('height', barH)
+    .attr('fill', CONFIG.colors.dim);
+
+  // Pull-out labels for the small segments (placed below the bar with leader lines)
+  // Exclusive
+  const exX = barX + w1 + w2 / 2;
+  sel.append('line').attr('x1', exX).attr('y1', barY + barH).attr('x2', exX).attr('y2', barY + barH + 14)
+    .attr('stroke', CONFIG.colors.exclusive).attr('stroke-width', 1.5);
+  sel.append('text').attr('x', exX).attr('y', barY + barH + 30).attr('text-anchor', 'middle')
+    .attr('fill', CONFIG.colors.exclusive).attr('font-size', '14px').attr('font-weight', 600).text('3,490 exclusive');
+  sel.append('text').attr('x', exX).attr('y', barY + barH + 48).attr('text-anchor', 'middle')
+    .attr('fill', CONFIG.colors.muted).attr('font-size', '12px').text('5.4%');
+
+  // Unknown
+  const unX = barX + w1 + w2 + w3 / 2;
+  sel.append('line').attr('x1', unX).attr('y1', barY + barH).attr('x2', unX).attr('y2', barY + barH + 14)
+    .attr('stroke', CONFIG.colors.dim).attr('stroke-width', 1.5);
+  sel.append('text').attr('x', unX).attr('y', barY + barH + 30).attr('text-anchor', 'middle')
+    .attr('fill', CONFIG.colors.muted).attr('font-size', '14px').attr('font-weight', 600).text('2,417 unknown');
+  sel.append('text').attr('x', unX).attr('y', barY + barH + 48).attr('text-anchor', 'middle')
+    .attr('fill', CONFIG.colors.muted).attr('font-size', '12px').text('3.7%');
+
+  // Hero callout: 3,490 + badge
+  const heroY = 280;
+  sel.append('text').attr('x', w / 2).attr('y', heroY)
+    .attr('text-anchor', 'middle').attr('fill', CONFIG.colors.exclusive)
+    .attr('font-size', '128px').attr('font-weight', 700).text('3,490');
+
+  sel.append('text').attr('x', w / 2).attr('y', heroY + 36).attr('text-anchor', 'middle')
+    .attr('fill', CONFIG.colors.text).attr('font-size', '20px').text('albums truly not on streaming');
+
+  // The badge — drawn as a stylized pill that matches the dj-site / tubafrenzy badge
+  const badgeX = w / 2, badgeY = heroY + 80, badgeW = 260, badgeH = 36;
+  sel.append('rect')
+    .attr('x', badgeX - badgeW / 2).attr('y', badgeY).attr('width', badgeW).attr('height', badgeH)
+    .attr('rx', 18).attr('fill', CONFIG.colors.exclusive);
+  sel.append('text').attr('x', badgeX).attr('y', badgeY + 24).attr('text-anchor', 'middle')
+    .attr('fill', '#ffffff').attr('font-size', '14px').attr('font-weight', 700)
+    .attr('letter-spacing', '2px').text('WXYC EXCLUSIVE');
+
+  // Small footnote — services consulted
+  sel.append('text').attr('x', w / 2).attr('y', badgeY + 70).attr('text-anchor', 'middle')
+    .attr('fill', CONFIG.colors.muted).attr('font-size', '12px')
+    .text('cross-referenced against Spotify · Apple Music · Bandcamp · Deezer · Tidal · Discogs · MusicBrainz · Wikidata');
+}
+
+// ================================================================
+// Slide 8: Downstream — direct consumers + Backend-Service intermediary
+// ================================================================
+function renderDownstream(svg) {
+  const sel = d3.select(svg);
+  const w = 1280, h = 720;
+  const lmlX = 500, lmlY = 360;
+
+  // Direct downstream consumers (left/below — three of them)
+  const direct = [
+    {
+      name: 'request-o-matic',
+      surface: 'Slack requests',
+      detail: 'matches typed requests',
+      x: 180, y: 150, color: CONFIG.colors.ok,
+    },
+    {
+      name: 'tubafrenzy',
+      surface: 'flowsheet add hook',
+      detail: 'fire-and-forget enrichment',
+      x: 180, y: 360, color: CONFIG.colors.orange,
+    },
+    {
+      name: 'semantic-index',
+      surface: 'Freeform Map',
+      detail: 'pre-resolved entity IDs',
+      x: 180, y: 570, color: CONFIG.colors.purple,
+    },
+  ];
+
+  // Backend-Service is an intermediary: it consumes LML and re-serves three surfaces
+  const backendX = 800, backendY = 360;
+  const backendColor = CONFIG.colors.electronic;
+
+  const backendLeaves = [
+    { name: 'dj-site',     x: 1090, y: 200 },
+    { name: 'iOS app',     x: 1130, y: 360 },
+    { name: 'Android app', x: 1090, y: 520 },
+  ];
+
+  // discogs-etl — upstream, below LML
+  const upstream = {
+    name: 'discogs-etl',
+    surface: 'nightly library.db sync',
+    detail: 'feeds the SQLite that LML reads',
+    x: 500, y: 660, color: CONFIG.colors.jazz,
+  };
+
+  // ---- Edges ----
+
+  // LML → direct downstream
+  direct.forEach(c => {
+    const dx = c.x - lmlX, dy = c.y - lmlY;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    const ux = dx / dist, uy = dy / dist;
+    sel.append('line')
+      .attr('x1', lmlX + ux * 50).attr('y1', lmlY + uy * 50)
+      .attr('x2', c.x - ux * 110).attr('y2', c.y - uy * 30)
+      .attr('stroke', c.color).attr('stroke-width', 1.8).attr('stroke-opacity', 0.6);
+  });
+
+  // LML → Backend-Service
+  sel.append('line')
+    .attr('x1', lmlX + 50).attr('y1', lmlY)
+    .attr('x2', backendX - 110).attr('y2', backendY)
+    .attr('stroke', backendColor).attr('stroke-width', 1.8).attr('stroke-opacity', 0.6);
+
+  // Backend-Service → leaves
+  backendLeaves.forEach(leaf => {
+    sel.append('line')
+      .attr('x1', backendX + 110).attr('y1', backendY)
+      .attr('x2', leaf.x - 90).attr('y2', leaf.y)
+      .attr('stroke', backendColor).attr('stroke-width', 1.5).attr('stroke-opacity', 0.5);
+  });
+
+  // discogs-etl → LML (dashed, upstream — arrow points UP into LML)
+  const upDx = lmlX - upstream.x, upDy = lmlY - upstream.y;
+  const upDist = Math.sqrt(upDx*upDx + upDy*upDy);
+  const upUx = upDx / upDist, upUy = upDy / upDist;
+  sel.append('defs').append('marker').attr('id', 'arrow-up')
+    .attr('viewBox', '0 0 10 10').attr('refX', 9).attr('refY', 5)
+    .attr('markerWidth', 6).attr('markerHeight', 6).attr('orient', 'auto-start-reverse')
+    .append('path').attr('d', 'M 0 0 L 10 5 L 0 10 z').attr('fill', upstream.color);
+  sel.append('line')
+    .attr('x1', upstream.x + upUx * 110).attr('y1', upstream.y + upUy * 35)
+    .attr('x2', lmlX - upUx * 50).attr('y2', lmlY - upUy * 50)
+    .attr('stroke', upstream.color).attr('stroke-width', 1.5).attr('stroke-opacity', 0.6)
+    .attr('stroke-dasharray', '6,6').attr('marker-end', 'url(#arrow-up)');
+
+  // ---- Nodes ----
+
+  // LML hub
+  sel.append('circle').attr('cx', lmlX).attr('cy', lmlY).attr('r', 50)
+    .attr('fill', '#1a1a1a').attr('stroke', CONFIG.colors.accent).attr('stroke-width', 2.5);
+  sel.append('text').attr('x', lmlX).attr('y', lmlY - 6).attr('text-anchor', 'middle')
+    .attr('fill', CONFIG.colors.accent).attr('font-size', '20px').attr('font-weight', 600).text('LML');
+  sel.append('text').attr('x', lmlX).attr('y', lmlY + 16).attr('text-anchor', 'middle')
+    .attr('fill', CONFIG.colors.muted).attr('font-size', '11px').text('FastAPI · SQLite · PG');
+
+  // Direct consumers
+  function drawConsumer(c, w, h, titleSize, surfaceSize, detailSize) {
+    sel.append('rect')
+      .attr('x', c.x - w/2).attr('y', c.y - h/2).attr('width', w).attr('height', h)
+      .attr('rx', 5).attr('fill', '#141414').attr('stroke', c.color).attr('stroke-width', 1.5);
+    sel.append('text').attr('x', c.x).attr('y', c.y - 14).attr('text-anchor', 'middle')
+      .attr('fill', c.color).attr('font-size', titleSize + 'px').attr('font-weight', 600).text(c.name);
+    if (c.surface) {
+      sel.append('text').attr('x', c.x).attr('y', c.y + 4).attr('text-anchor', 'middle')
+        .attr('fill', CONFIG.colors.text).attr('font-size', surfaceSize + 'px').text(c.surface);
+    }
+    if (c.detail) {
+      sel.append('text').attr('x', c.x).attr('y', c.y + 22).attr('text-anchor', 'middle')
+        .attr('fill', CONFIG.colors.muted).attr('font-size', detailSize + 'px').text(c.detail);
+    }
+  }
+
+  direct.forEach(c => drawConsumer(c, 220, 72, 16, 13, 11));
+
+  // Backend-Service intermediary
+  drawConsumer({ name: 'Backend-Service', surface: 'API gateway', detail: 'artwork + streaming links',
+                 x: backendX, y: backendY, color: backendColor }, 220, 72, 16, 13, 11);
+
+  // Small note: "via Backend-Service →"
+  sel.append('text').attr('x', backendX + 130).attr('y', backendY - 50)
+    .attr('text-anchor', 'middle').attr('fill', CONFIG.colors.muted).attr('font-size', '12px')
+    .attr('font-style', 'italic').text('three surfaces, one proxy');
+
+  // BS leaf nodes — minimal boxes, just the name
+  backendLeaves.forEach(leaf => {
+    const lw = 180, lh = 48;
+    sel.append('rect')
+      .attr('x', leaf.x - lw/2).attr('y', leaf.y - lh/2).attr('width', lw).attr('height', lh)
+      .attr('rx', 4).attr('fill', '#141414').attr('stroke', backendColor).attr('stroke-width', 1).attr('stroke-opacity', 0.7);
+    sel.append('text').attr('x', leaf.x).attr('y', leaf.y + 5).attr('text-anchor', 'middle')
+      .attr('fill', CONFIG.colors.text).attr('font-size', '15px').attr('font-weight', 500).text(leaf.name);
+  });
+
+  // Upstream node
+  drawConsumer(upstream, 240, 72, 16, 13, 11);
+
+  // "(upstream)" label on the dashed edge
+  const upMidX = (upstream.x + lmlX) / 2 + 14;
+  const upMidY = (upstream.y + lmlY) / 2;
+  sel.append('text').attr('x', upMidX).attr('y', upMidY).attr('text-anchor', 'start')
+    .attr('fill', upstream.color).attr('font-size', '12px').attr('font-style', 'italic').text('(upstream)');
+}
+
+// ================================================================
+// Reveal.js initialization
+// ================================================================
+Reveal.initialize({
+  hash: true,
+  transition: 'fade',
+  transitionSpeed: 'slow',
+  controls: false,
+  progress: true,
+  center: true,
+  width: 1920,
+  height: 1080,
+  margin: 0.04,
+}).then(() => {
+  function initSlideGraphics(slide) {
+    const id = slide.id;
+    if (id === 'lifecycle' && !rendered.lifecycle) {
+      renderLifecycle(document.getElementById('lifecycle-svg'));
+      rendered.lifecycle = true;
+    }
+    if (id === 'quirks' && !rendered.quirks) {
+      renderQuirks(document.getElementById('quirks-svg'));
+      rendered.quirks = true;
+    }
+    if (id === 'cascade' && !rendered.cascade) {
+      renderCascade(document.getElementById('cascade-svg'));
+      rendered.cascade = true;
+    }
+    if (id === 'identity' && !rendered.identity) {
+      renderIdentity(document.getElementById('identity-svg'));
+      rendered.identity = true;
+    }
+    if (id === 'downstream' && !rendered.downstream) {
+      renderDownstream(document.getElementById('downstream-svg'));
+      rendered.downstream = true;
+    }
+    if (id === 'exclusives' && !rendered.exclusives) {
+      renderExclusives(document.getElementById('exclusives-svg'));
+      rendered.exclusives = true;
+    }
+  }
+
+  initSlideGraphics(Reveal.getCurrentSlide());
+
+  Reveal.on('slidechanged', event => {
+    initSlideGraphics(event.currentSlide);
+  });
+
+  // Bridge HTML fragment events to SVG step visibility.
+  Reveal.on('fragmentshown', event => {
+    event.fragments.forEach(frag => {
+      const stepName = frag.dataset.svgStep;
+      if (stepName) {
+        document.querySelectorAll(`.svg-step[data-step="${stepName}"]`).forEach(el => el.classList.add('shown'));
+      }
+    });
+  });
+  Reveal.on('fragmenthidden', event => {
+    event.fragments.forEach(frag => {
+      const stepName = frag.dataset.svgStep;
+      if (stepName) {
+        document.querySelectorAll(`.svg-step[data-step="${stepName}"]`).forEach(el => el.classList.remove('shown'));
+      }
+    });
+  });
+});
+</script>
+</body>
+</html>
